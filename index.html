@@ -106,7 +106,7 @@ body[data-style=graf] .tag.abierto{background:#eef0f3;color:#111316}
 
 #gate{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:max(24px,env(safe-area-inset-top)) 20px 24px;overflow:auto}
 #gate .box{width:100%;max-width:380px}
-#gate .mark{width:56px;height:56px;border-radius:12px;background:#8e1b26;color:#fff;display:flex;align-items:center;justify-content:center;font:700 26px var(--fh);margin-bottom:14px}
+#gate .mark{display:block;width:64px;height:64px;border-radius:15px;margin-bottom:14px;box-shadow:0 4px 12px rgb(42 18 21/.2)}
 #gate h1{font-size:30px;margin:0 0 6px}#gate p{color:var(--ink2);font-size:15px;margin:0 0 16px}
 #gate label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
 #gate input{width:100%;font:16px var(--fb);min-height:46px;padding:0 12px;border-radius:6px;border:1.5px solid var(--rule);background:var(--card);color:var(--ink)}
@@ -348,7 +348,7 @@ async function refrescar(){ultima=Date.now();try{await leerSeg();notify()}catch(
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&PAT&&Date.now()-ultima>10*60e3)refrescar()});
 addEventListener('online',()=>{if(PAT)guardar()});
 function view(html){G.innerHTML=html}
-const CAB='<div class="mark">A</div><h1>Aperturas para visitar</h1>';
+const CAB='<img class="mark" src="icon-192.png" alt=""><h1>Aperturas para visitar</h1>';
 function showSetup(msg){view(CAB+`<p>Primera vez en este dispositivo. Elige un usuario y una contraseña: se guardan cifrados solo aquí.</p>
 <form id="f"><label for="u">Usuario</label><input id="u" autocomplete="username" required>
 <label for="p">Contraseña</label><input id="p" type="password" autocomplete="new-password" minlength="8" required>
