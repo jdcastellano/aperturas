@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aperturas para visitar</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Aperturas">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#8e1b26">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a salesperson's field sheet, plain and fast to scan on a phone between visits. Corporate red theme chosen by Jose (5/12/2026).
+   IDEA: the morning route card: who opened or is about to open, where, and what happened when you went.
+   PICTURE: the list itself, each card a prospect with its status control and a "cómo llegar" link.
+   COLOUR and TYPE: black and white with one mint field for the headline numbers; Space Grotesk 700 + Inter.
+   LAYOUT: mint band with title and counts, filter row, prospect cards, sticky route bar when stops are picked. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0c0d);--ink:light-dark(#0b0c0d,#f2f4f3);--ink2:light-dark(#555b58,#a3aba7);--rule:light-dark(#e3e6e4,#25292a);--card:light-dark(#ffffff,#131516);--mint:light-dark(#b8f5d0,#b8f5d0);--onmint:#0b0c0d;--acc:light-dark(#0a7a46,#7fe3ab);--warn:light-dark(#b4232c,#ff8a8f);--soft:light-dark(#f4f6f5,#1a1d1e)}
+:root{--fh:"Space Grotesk",system-ui,sans-serif;--fb:Inter,system-ui,sans-serif;--rad:14px;--shadow:none;--topbg:var(--mint);--topink:var(--onmint);--subink:#1d2a23;--numrule:var(--numrule);--pill:var(--mint);--onpill:var(--onmint);--cardb:var(--rule)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--fb);overflow-x:clip}
+h1,h2,.num b{font-family:var(--fh)}
+.top{background:var(--topbg);color:var(--topink)}
+.band{padding:clamp(18px,3.5vw,40px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.6vw,48px);line-height:1.05;margin:0 0 6px;font-weight:700;text-wrap:balance}
+.sub{margin:0;font-size:15px;color:var(--subink)}
+.nums{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin-top:20px;border-top:2px solid var(--topink)}
+.num{padding:12px 12px 4px 0;border-right:1px solid var(--numrule);padding-left:12px}.num:first-child{padding-left:0}.num:last-child{border:0}
+.num b{display:block;font-size:clamp(26px,3.6vw,40px);line-height:1}
+.num span{font-size:13px}
+.num button{all:unset;cursor:pointer;display:block}.num button:focus-visible{outline:2px solid var(--topink);outline-offset:3px}
+@media(max-width:700px){.nums{grid-template-columns:repeat(3,minmax(0,1fr))}.num:nth-child(3){border:0}.num:nth-child(4){padding-left:0}.num{border-bottom:1px solid var(--numrule)}}
+.upd{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:14px;font-size:14px}
+.upd [data-st=error]{color:#8a0f17;font-weight:600}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:18px;padding-bottom:6px}
+.filters input,.filters select{font:500 16px var(--fb);min-height:44px;padding:0 12px;border:1.5px solid var(--rule);border-radius:10px;background:var(--card);color:var(--ink)}
+.filters input{flex:1 1 220px}
+.filters select{flex:0 1 auto;max-width:100%}
+.filters :focus-visible,.btn:focus-visible,.seg button:focus-visible,textarea:focus-visible,input[type=date]:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:15px;color:var(--ink2);cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.meta{font-size:14px;color:var(--ink2);margin:6px 0 0}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px;padding-top:10px;padding-bottom:110px}
+.card{background:var(--card);border:1.5px solid var(--cardb);border-radius:var(--rad);box-shadow:var(--shadow);padding:16px;display:flex;flex-direction:column;gap:10px}
+.card.sel{border-color:var(--acc);box-shadow:0 0 0 1.5px var(--acc)}
+.card.desc{opacity:.55}
+.row{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.card h2{font-size:20px;line-height:1.2;margin:0;font-weight:700;overflow-wrap:anywhere}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:13px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--soft);white-space:nowrap}
+.tag.proxima{background:var(--pill);color:var(--onpill)}
+.tag.abierto{background:var(--ink);color:var(--bg)}
+.tag.cerrado{background:light-dark(#fde7c7,#4a3413);color:light-dark(#6b3d00,#ffd9a0)}
+.tag.nuevo{border:1.5px solid var(--acc);color:var(--acc);background:none}
+.addr{font-size:15px;margin:0}
+.tel{margin:4px 0 0;font-size:16px;font-weight:600}.tel a{color:var(--ink);text-decoration:none;white-space:nowrap}.tel a:hover{text-decoration:underline}.tel.none{color:var(--ink2);font-weight:500;font-size:14.5px}
+.addr small{display:block;color:var(--ink2);font-size:13.5px}
+.nota{font-size:14px;color:var(--ink2);margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.nota.open{-webkit-line-clamp:unset}
+.links{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14.5px}
+.links a{color:var(--acc);font-weight:600;text-decoration:none;min-height:32px;display:inline-flex;align-items:center}
+.links a:hover{text-decoration:underline}
+.links span{white-space:nowrap}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:600 14px var(--fb);min-height:40px;padding:0 12px;border-radius:999px;border:1.5px solid var(--rule);background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg button[data-v=descartado][aria-pressed=true]{background:var(--warn);border-color:var(--warn);color:#fff}
+.more{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start}
+textarea{font:15px/1.4 var(--fb);width:100%;min-height:44px;resize:vertical;padding:9px 10px;border:1.5px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink)}
+input[type=date]{font:15px var(--fb);min-height:44px;padding:0 8px;border:1.5px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink)}
+label.small{font-size:12.5px;color:var(--ink2);display:block;margin-bottom:2px}
+.foot{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--ink2);gap:8px}
+.btn{font:600 15px var(--fb);min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.empty{grid-column:1/-1;text-align:center;color:var(--ink2);padding:50px 10px}
+.route{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:var(--bg);padding:12px max(5vw,16px);display:none;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;z-index:5}
+.route.on{display:flex}
+.route a{background:var(--pill);color:var(--onpill);font-weight:700;padding:11px 18px;border-radius:999px;text-decoration:none}
+.route button{font:600 14px var(--fb);background:none;border:1.5px solid currentColor;color:inherit;border-radius:999px;min-height:40px;padding:0 14px;cursor:pointer}
+.pick{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--ink2);cursor:pointer;min-height:40px;white-space:nowrap}
+.pick input{width:20px;height:20px;accent-color:var(--acc)}
+.loadmore{grid-column:1/-1;justify-self:center}
+.src{font-size:13px;color:var(--ink2)}
+/* Estilo fijo: Corporativo en tonos rojos (IBM Plex Sans) */
+body[data-style=corp]{--fh:"IBM Plex Sans",system-ui,sans-serif;--fb:"IBM Plex Sans",system-ui,sans-serif;--rad:8px;--bg:light-dark(#f7f4f4,#160e0f);--card:light-dark(#ffffff,#211617);--ink:light-dark(#2a1215,#f3e9ea);--ink2:light-dark(#6e5a5d,#b9a4a7);--rule:light-dark(#e6dadb,#3a2629);--cardb:light-dark(#ece2e3,#2f1f21);--soft:light-dark(#f6eced,#2b1c1e);--acc:light-dark(#b01e2d,#ff8d96);--warn:light-dark(#4a4a4a,#8a8a8a);--topbg:light-dark(#8e1b26,#4a0f15);--topink:#ffffff;--subink:#f3cdd1;--numrule:rgb(255 255 255/.2);--pill:light-dark(#fbe1e3,#5c1720);--onpill:light-dark(#7a1621,#ffd9dc);--shadow:0 1px 2px rgb(42 18 21/.05),0 6px 18px rgb(42 18 21/.06)}
+body[data-style=corp] h1{font-weight:600;letter-spacing:-.01em}
+body[data-style=corp] .seg button,body[data-style=corp] .btn{border-radius:6px}
+body[data-style=corp] .filters input,body[data-style=corp] .filters select{border-radius:6px}
+/* Estilo 3: Grafito (oscuro, turquesa, Manrope) */
+body[data-style=graf]{color-scheme:dark;--fh:Manrope,system-ui,sans-serif;--fb:Manrope,system-ui,sans-serif;--rad:12px;--bg:#111316;--card:#1a1d22;--ink:#eef0f3;--ink2:#9ca4ae;--rule:#2b3038;--cardb:#23272e;--soft:#23272e;--acc:#38d1b2;--warn:#ff7a7f;--topbg:#16191d;--topink:#ffffff;--subink:#9ca4ae;--numrule:rgb(255 255 255/.12);--pill:#38d1b2;--onpill:#06201b;--shadow:0 1px 0 rgb(255 255 255/.03) inset}
+body[data-style=graf] .top{border-bottom:3px solid #38d1b2}
+body[data-style=graf] .num b{color:#38d1b2}
+body[data-style=graf] .tag.abierto{background:#eef0f3;color:#111316}
+.sty{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 14px;font-size:13px}
+.sty span{opacity:.8;margin-right:4px}
+.sty button{font:600 13px var(--fb);min-height:36px;padding:0 12px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer;opacity:.75}
+.sty button[aria-pressed=true]{opacity:1;background:var(--topink);color:var(--topbg);border-color:var(--topink)}
+.sty button:focus-visible{outline:2px solid var(--topink);outline-offset:2px}
+@media(min-width:1000px){.list{grid-template-columns:repeat(auto-fill,minmax(380px,1fr))}}
+@media(prefers-reduced-motion:no-preference){.card{transition:border-color .15s,box-shadow .15s}}
+
+#gate{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:max(24px,env(safe-area-inset-top)) 20px 24px;overflow:auto}
+#gate .box{width:100%;max-width:380px}
+#gate .mark{width:56px;height:56px;border-radius:12px;background:#8e1b26;color:#fff;display:flex;align-items:center;justify-content:center;font:700 26px var(--fh);margin-bottom:14px}
+#gate h1{font-size:30px;margin:0 0 6px}#gate p{color:var(--ink2);font-size:15px;margin:0 0 16px}
+#gate label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+#gate input{width:100%;font:16px var(--fb);min-height:46px;padding:0 12px;border-radius:6px;border:1.5px solid var(--rule);background:var(--card);color:var(--ink)}
+#gate input:focus{outline:3px solid var(--acc);outline-offset:1px}
+#gate button{width:100%;margin-top:18px;font:600 16px var(--fb);min-height:48px;border-radius:6px;border:0;background:var(--topbg);color:#fff;cursor:pointer}
+#gate .err{color:var(--acc);font-weight:600;min-height:22px;margin-top:10px;font-size:14px}
+#gate .lnk{background:none;color:var(--ink2);text-decoration:underline;font-weight:400;font-size:14px;min-height:36px;margin-top:8px}
+#gate details{font-size:14px;color:var(--ink2);margin-top:8px}#gate ol{padding-left:20px;margin:6px 0}
+body.locked header,body.locked main,body.locked .route{display:none!important}
+.top{padding-top:max(16px,env(safe-area-inset-top))}
+</style>
+</head>
+<body data-style="corp" class="locked">
+<div id="gate"><div class="box" id="gatebox"></div></div>
+<header class="top">
+  <div class="band">
+    <h1>Aperturas para visitar</h1>
+    <p class="sub" id="lede">Cargando prospectos…</p>
+    <div class="nums" id="nums"></div>
+    <div class="upd"><span id="upd" aria-live="polite">Se actualiza sola de lunes a viernes por la mañana.</span></div>
+  </div>
+</header>
+<main>
+  <div class="band filters" role="search">
+    <input id="q" type="search" placeholder="Buscar nombre, calle, actividad…" aria-label="Buscar">
+    <select id="f-zona" aria-label="Zona"><option value="madrid">Comunidad de Madrid</option><option value="">Toda España</option></select>
+    <select id="f-muni" aria-label="Pueblo"><option value="">Todos los pueblos</option></select>
+    <select id="f-cp" aria-label="Código postal"><option value="">Todos los CP</option></select>
+    <select id="f-cat" aria-label="Sector"><option value="">Todos los sectores</option></select>
+    <select id="f-fuente" aria-label="Fuente"><option value="">Todas las fuentes</option></select>
+    <select id="f-seg" aria-label="Seguimiento">
+      <option value="">Cualquier estado</option><option value="pendiente">Sin visitar</option><option value="visitado">Visitado</option><option value="interesado">Interesado</option><option value="cita">Cita / presupuesto</option><option value="cerrado">Cerrado</option><option value="descartado">Descartado</option><option value="agenda">Con próxima visita</option>
+    </select>
+    <select id="f-est" aria-label="Estado del local"><option value="">Cualquier situación</option><option value="proxima">Próxima apertura</option><option value="abierto">Recién abierto</option><option value="en tramite">Licencia en trámite</option><option value="constituida">Sociedad nueva</option><option value="cerrado">Cerrado / traspaso</option></select>
+    <select id="f-dias" aria-label="Detectados en"><option value="7">Últimos 7 días</option><option value="30" selected>Últimos 30 días</option><option value="90">Últimos 90 días</option><option value="0">Desde siempre</option></select>
+    <label class="chk"><input type="checkbox" id="f-desc"> Ver descartados</label>
+  </div>
+  <div class="band" style="padding-top:0;padding-bottom:0"><p class="meta" id="count"></p></div>
+  <div class="band list" id="list"></div>
+</main>
+<div class="route" id="route" aria-live="polite">
+  <span id="route-t"></span>
+  <span style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="route-clear">Quitar selección</button><a id="route-go" href="#" target="_blank" rel="noopener">Abrir ruta en Google Maps</a></span>
+</div>
+<script type="text/plain" id="appjs">
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const safeUrl=u=>/^https:\/\//.test(u||'')?u:'';
+const SEG=[['pendiente','Sin visitar'],['visitado','Visitado'],['interesado','Interesado'],['cita','Cita'],['cerrado','Cerrado'],['descartado','Descartar']];
+const EST={proxima:'Próxima apertura',abierto:'Recién abierto','en tramite':'Licencia en trámite',constituida:'Sociedad nueva','cerrado temporal':'Cerrado temporalmente','cerrado definitivo':'Cerrado: posible traspaso'};
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const daysAgo=s=>{if(!s)return 9999;const [y,m,d]=s.split('-').map(Number);const a=new Date(y,m-1,d);const n=new Date();n.setHours(0,0,0,0);return Math.round((n-a)/864e5)};
+const fmtDate=s=>{if(!s)return'';const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('es-ES',{day:'numeric',month:'short'})};
+let lotes=[],seg={},shown=60,picked=new Set(),db=null,latest=null;
+try{picked=new Set(JSON.parse(localStorage.getItem('ap-picked')||'[]'))}catch(e){}
+try{const f=JSON.parse(localStorage.getItem('ap-filters')||'{}');for(const k in f){const el=document.getElementById(k);if(el){if(el.type==='checkbox')el.checked=f[k];else el.value=f[k]}}}catch(e){}
+function saveFilters(){try{const o={};['q','f-zona','f-muni','f-cp','f-cat','f-fuente','f-est','f-seg','f-dias','f-desc'].forEach(k=>{const el=document.getElementById(k);o[k]=el.type==='checkbox'?el.checked:el.value});localStorage.setItem('ap-filters',JSON.stringify(o))}catch(e){}}
+function items(){
+  const m=new Map();
+  lotes.forEach(l=>(l.items||[]).forEach(it=>{if(it&&it.id&&!m.has(it.id)){if(!it.fecha_detectado)it.fecha_detectado=l.fecha;m.set(it.id,it)}}));
+  Object.entries(seg).forEach(([id,s])=>{if(!m.has(id)&&s.item)m.set(id,s.item)});
+  return [...m.values()];
+}
+const stOf=id=>(seg[id]&&seg[id].estado)||'pendiente';
+function isMadrid(it){return (it.provincia||'').toLowerCase()==='madrid'}
+function filtered(all){
+  const mu=$('#f-muni').value,cpv=$('#f-cp').value,e=$('#f-est').value,q=$('#q').value.trim().toLowerCase(),z=$('#f-zona').value,c=$('#f-cat').value,f=$('#f-fuente').value,s=$('#f-seg').value,dd=+$('#f-dias').value,desc=$('#f-desc').checked;
+  return all.filter(it=>{
+    const st=stOf(it.id);
+    if(z==='madrid'&&!isMadrid(it))return false;
+    if(c&&it.categoria!==c)return false;
+    if(mu&&norm(it.municipio)!==mu)return false;
+    if(cpv&&(it.cp||'')!==cpv)return false;
+    if(e&&!(e==='cerrado'?String(it.estado_apertura).startsWith('cerrado'):it.estado_apertura===e))return false;
+    if(f&&it.fuente!==f)return false;
+    if(s==='agenda'){if(!(seg[it.id]&&seg[it.id].proxima))return false}else if(s&&st!==s)return false;
+    if(!desc&&st==='descartado'&&s!=='descartado')return false;
+    if(dd&&daysAgo(it.fecha_detectado)>dd&&!(seg[it.id]&&seg[it.id].proxima))return false;
+    if(q&&![it.nombre,it.direccion,it.actividad,it.municipio,it.distrito,it.nota].join(' ').toLowerCase().includes(q))return false;
+    return true;
+  }).sort((a,b)=>{
+    if(s==='agenda')return (seg[a.id].proxima||'').localeCompare(seg[b.id].proxima||'');
+    return (b.fecha_detectado||'').localeCompare(a.fecha_detectado||'')||(a.estado_apertura==='proxima'?-1:0)-(b.estado_apertura==='proxima'?-1:0);
+  });
+}
+function mapsQuery(it){return it.lat!=null&&it.lon!=null?it.lat+','+it.lon:[it.direccion,it.municipio].filter(Boolean).join(', ')}
+function card(it){
+  const st=stOf(it.id),sg=seg[it.id]||{},isNew=it.fecha_detectado===(latest&&latest.fecha);
+  const where=[it.distrito,it.municipio].filter(Boolean).join(' · ');
+  const telDigits=String(it.telefono||'').replace(/[^\d+]/g,'');
+  const tel=it.telefono?`<p class="tel"><a href="tel:${esc(telDigits)}">${esc(it.telefono)}</a></p>`:'<p class="tel none">Sin teléfono</p>';
+  const web=safeUrl(it.web)?`<a href="${esc(it.web)}" target="_blank" rel="noopener">Web / redes</a>`:'';
+  const srcU=safeUrl(it.url_fuente);
+  const q=mapsQuery(it);
+  return `<article class="card${picked.has(it.id)?' sel':''}${st==='descartado'?' desc':''}" data-id="${esc(it.id)}">
+    <div class="row"><div><h2>${esc(it.nombre||'Sin nombre')}</h2>${tel}</div><label class="pick"><input type="checkbox" data-pick ${picked.has(it.id)?'checked':''} aria-label="Añadir a la ruta"> Ruta</label></div>
+    <div class="tags">${it.estado_apertura?`<span class="tag ${it.estado_apertura==='proxima'?'proxima':it.estado_apertura==='abierto'?'abierto':String(it.estado_apertura).startsWith('cerrado')?'cerrado':''}">${esc(EST[it.estado_apertura]||it.estado_apertura)}</span>`:''}<span class="tag">${esc(it.categoria||'Otros')}</span>${isNew?'<span class="tag nuevo">Nuevo hoy</span>':''}</div>
+    <p class="addr">${esc(it.direccion||'Dirección por confirmar')}<small>${it.cp?esc(it.cp)+' · ':''}${esc(where)}${it.fecha_apertura?' · '+esc(it.fecha_apertura):''}</small></p>
+    ${it.actividad&&it.actividad!==it.categoria?`<p class="nota" style="-webkit-line-clamp:2">${esc(it.actividad)}</p>`:''}
+    ${it.nota?`<p class="nota" data-more title="Pulsa para ver todo">${esc(it.nota)}</p>`:''}
+    <div class="links">${q?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}" target="_blank" rel="noopener">Cómo llegar</a>`:''}${web}</div>
+    <div class="seg" role="group" aria-label="Seguimiento">${SEG.map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${st===v}">${l}</button>`).join('')}</div>
+    <div class="more"><div><label class="small" for="n-${esc(it.id)}">Notas</label><textarea id="n-${esc(it.id)}" data-notes rows="1" placeholder="Con quién hablaste, qué te dijeron…">${esc(sg.notas||'')}</textarea></div>
+    <div><label class="small" for="d-${esc(it.id)}">Próxima visita</label><input type="date" id="d-${esc(it.id)}" data-next value="${esc(sg.proxima||'')}"></div></div>
+    <div class="foot"><span class="src">${srcU?`<a href="${esc(srcU)}" target="_blank" rel="noopener" style="color:inherit">${esc(it.fuente)}</a>`:esc(it.fuente)} · detectado ${esc(fmtDate(it.fecha_detectado))}</span>${sg.actualizado?`<span>${esc(new Date(sg.actualizado).toLocaleDateString('es-ES',{day:'numeric',month:'short'}))}</span>`:''}</div>
+  </article>`;
+}
+function nums(all){
+  const mad=all.filter(it=>$('#f-zona').value!=='madrid'||isMadrid(it));
+  const c=v=>mad.filter(it=>stOf(it.id)===v).length;
+  const hoy=latest?mad.filter(it=>it.fecha_detectado===latest.fecha).length:0;
+  const sem=mad.filter(it=>daysAgo(it.fecha_detectado)<=7).length;
+  const K=[['Nuevos en la última carga',hoy,'',''],['Últimos 7 días',sem,'','7'],['Sin visitar',c('pendiente'),'pendiente',''],['Visitados',c('visitado'),'visitado',''],['Interesados o cita',c('interesado')+c('cita'),'interesado',''],['Cerrados',c('cerrado'),'cerrado','']];
+  $('#nums').innerHTML=K.map(([l,n,s,d])=>`<div class="num"><button type="button" data-s="${s}" data-d="${d}"><b>${n}</b><span>${l}</span></button></div>`).join('');
+}
+function render(){
+  const all=items();
+  const cats=[...new Set(all.map(i=>i.categoria).filter(Boolean))].sort(),fu=[...new Set(all.map(i=>i.fuente).filter(Boolean))].sort();
+  const sc=$('#f-cat'),sf=$('#f-fuente'),vc=sc.value,vf=sf.value;
+  sc.innerHTML='<option value="">Todos los sectores</option>'+cats.map(c=>`<option>${esc(c)}</option>`).join('');sc.value=cats.includes(vc)?vc:'';
+  sf.innerHTML='<option value="">Todas las fuentes</option>'+fu.map(c=>`<option>${esc(c)}</option>`).join('');sf.value=fu.includes(vf)?vf:'';
+  const zon=all.filter(it=>$('#f-zona').value!=='madrid'||isMadrid(it));
+  const mm=new Map();zon.forEach(it=>{const k=norm(it.municipio);if(!k)return;const o=mm.get(k)||{n:0,label:it.municipio};o.n++;if(/[áéíóúñ]/i.test(it.municipio)||o.label===o.label.toUpperCase())o.label=it.municipio;mm.set(k,o)});
+  const sm=$('#f-muni'),vm=sm.value,ms=[...mm.entries()].sort((a,b)=>a[1].label.localeCompare(b[1].label,'es'));
+  sm.innerHTML='<option value="">Todos los pueblos</option>'+ms.map(([k,o])=>`<option value="${esc(k)}">${esc(o.label)} (${o.n})</option>`).join('');sm.value=mm.has(vm)?vm:'';
+  const cps=new Map();zon.filter(it=>!sm.value||norm(it.municipio)===sm.value).forEach(it=>{if(it.cp)cps.set(it.cp,(cps.get(it.cp)||0)+1)});
+  const sc2=$('#f-cp'),vcp=sc2.value;
+  sc2.innerHTML='<option value="">Todos los CP</option>'+[...cps.entries()].sort().map(([k,n])=>`<option value="${esc(k)}">${esc(k)} (${n})</option>`).join('');sc2.value=cps.has(vcp)?vcp:'';
+  nums(all);
+  const R=filtered(all);
+  $('#count').textContent=R.length===1?'1 prospecto con estos filtros':`${R.length} prospectos con estos filtros`;
+  $('#list').innerHTML=R.length?R.slice(0,shown).map(card).join('')+(R.length>shown?`<button class="btn loadmore" id="more">Ver ${Math.min(60,R.length-shown)} más</button>`:''):`<p class="empty">${all.length?'Ningún prospecto con estos filtros. Prueba a ampliar los días o la zona.':'Todavía no hay prospectos. La primera carga llegará con la próxima actualización.'}</p>`;
+  const m=$('#more');if(m)m.onclick=()=>{shown+=60;render()};
+  const ap=all.filter(isMadrid).filter(i=>i.estado_apertura==='proxima'&&stOf(i.id)==='pendiente').length;
+  $('#lede').textContent=all.length?`${all.filter(isMadrid).length} negocios nuevos o a punto de abrir en la Comunidad de Madrid${ap?`, ${ap} todavía sin abrir y sin visitar`:''}.`:'Todavía no hay prospectos cargados.';
+  routeBar(all);
+}
+function routeBar(all){
+  const byId=Object.fromEntries(all.map(i=>[i.id,i]));
+  const P=[...picked].map(id=>byId[id]).filter(Boolean);
+  const r=$('#route');r.classList.toggle('on',P.length>0);if(!P.length)return;
+  const stops=P.slice(0,10).map(mapsQuery).filter(Boolean);
+  const dest=stops[stops.length-1],way=stops.slice(0,-1);
+  $('#route-t').textContent=`${P.length} parada${P.length>1?'s':''} en la ruta${P.length>10?' (Google Maps admite 10)':''}`;
+  $('#route-go').href='https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(dest)+(way.length?'&waypoints='+encodeURIComponent(way.join('|')):'');
+}
+function savePicked(){try{localStorage.setItem('ap-picked',JSON.stringify([...picked]))}catch(e){}}
+const pending={};
+async function saveSeg(id,patch){
+  const all=items();const it=all.find(i=>i.id===id);
+  const cur=seg[id]||{};const next={...cur,...patch,actualizado:new Date().toISOString(),item:it||cur.item||null};
+  seg[id]=next;render();
+  if(!db)return;
+  clearTimeout(pending[id]);
+  pending[id]=setTimeout(async()=>{try{await db.collection('seguimiento').doc(id).set(next)}catch(e){$('#upd').textContent='No se pudo guardar el cambio. Revisa la conexión.';$('#upd').dataset.st='error'}},400);
+}
+$('#list').addEventListener('click',e=>{
+  const c=e.target.closest('.card');if(!c)return;const id=c.dataset.id;
+  const b=e.target.closest('.seg button');if(b){saveSeg(id,{estado:b.dataset.v});return}
+  if(e.target.matches('[data-more]'))e.target.classList.toggle('open');
+});
+$('#list').addEventListener('change',e=>{
+  const c=e.target.closest('.card');if(!c)return;const id=c.dataset.id;
+  if(e.target.matches('[data-pick]')){e.target.checked?picked.add(id):picked.delete(id);savePicked();c.classList.toggle('sel',e.target.checked);routeBar(items());return}
+  if(e.target.matches('[data-notes]')){if((seg[id]&&seg[id].notas||'')!==e.target.value)saveSeg(id,{notas:e.target.value})}
+  if(e.target.matches('[data-next]')){saveSeg(id,{proxima:e.target.value})}
+});
+$('#nums').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#f-seg').value=b.dataset.s||'';if(b.dataset.d)$('#f-dias').value=b.dataset.d;shown=60;saveFilters();render();$('#q').scrollIntoView({behavior:'smooth',block:'start'})});
+['q','f-zona','f-muni','f-cp','f-cat','f-fuente','f-est','f-seg','f-dias','f-desc'].forEach(k=>document.getElementById(k).addEventListener(k==='q'?'input':'change',()=>{shown=60;saveFilters();render()}));
+$('#route-clear').onclick=()=>{picked.clear();savePicked();render()};
+render();
+async function cargarLotes(){
+  try{
+    const ix=await apGet('data/indice.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+    const L=(ix.lotes||[]).slice().sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha))).slice(0,90);
+    const res=await Promise.all(L.map(l=>apGet(l.fichero).then(r=>r.ok?r.json():null).catch(()=>null)));
+    lotes=res.filter(Boolean).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));latest=lotes[0]||null;render();
+  }catch(e){if(!lotes.length)$('#lede').textContent='Todavía no hay prospectos cargados.'}
+}
+cargarLotes();window.apRecargar=cargarLotes;
+(async()=>{
+  db=await window.claude?.use?.('db');
+  if(!db){$('#upd').textContent='Sin conexión con la base de datos: el seguimiento no se guardará en esta vista.';return}
+  db.collection('seguimiento').onSnapshot(s=>{const o={};s.docs.forEach(d=>{o[d.id]=d.data()});seg=o;render()},()=>{});
+  db.collection('control').doc('estado').onSnapshot(d=>{const e=d&&d.exists?d.data():null;if(!e)return;const u=$('#upd');u.dataset.st=e.estado||'';
+    let f='';try{f=new Date(e.fecha).toLocaleString('es-ES',{weekday:'long',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(x){}
+    u.textContent=(e.mensaje||'')+(f?` · ${f}`:'')},()=>{});
+})();
+}
+</script>
+<script>{
+const REPO='jdcastellano/prospeccion-aperturas',API='https://api.github.com/repos/'+REPO+'/contents/',G=document.getElementById('gatebox'),LS='ap-vault',PEND='ap-pend-seg',SEGF='app/seguimiento.json';
+const enc=new TextEncoder(),dec=new TextDecoder(),S=crypto.subtle;
+const b64=b=>{b=new Uint8Array(b);let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(s)};
+const ub64=s=>Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0));
+const escH=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const v=id=>document.getElementById(id).value;
+let PAT=null;
+async function pwKey(user,pass,salt){const base=await S.importKey('raw',enc.encode(user.trim().toLowerCase()+'\n'+pass),'PBKDF2',false,['deriveKey']);
+  return S.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+const vault=()=>{try{return JSON.parse(localStorage.getItem(LS))}catch(e){return null}};
+const H=(acc)=>({'Authorization':'Bearer '+PAT,'Accept':acc||'application/vnd.github.raw+json','X-GitHub-Api-Version':'2022-11-28'});
+const ghRaw=(path,tok)=>fetch(API+path+'?ref=main',{headers:tok?{'Authorization':'Bearer '+tok,'Accept':'application/vnd.github.raw+json'}:H(),cache:'no-store'});
+// Datos de la app: del repositorio privado; si no hay conexión, la última copia guardada en el dispositivo
+window.apGet=async p=>{const path='app/'+String(p).replace(/^\.?\//,'');const key=new URL('./_datos/'+path,location.href).href;
+  try{const r=await ghRaw(path);if(r.ok){const c=r.clone();caches.open('ap-datos').then(x=>x.put(key,c)).catch(()=>{});return r}if(r.status===404)return r;throw new Error('GitHub '+r.status)}
+  catch(e){const m=await caches.open('ap-datos').then(x=>x.match(key)).catch(()=>null);if(m)return m;throw e}};
+// Seguimiento: un único fichero app/seguimiento.json en el repositorio
+let SEG={},SHA=null;const subs=[],est=[];
+const pend=()=>{try{return JSON.parse(localStorage.getItem(PEND))||{}}catch(e){return {}}};
+const notify=()=>{const all={...SEG,...pend()};const snap={docs:Object.entries(all).map(([id,d])=>({id,data:()=>d}))};subs.forEach(cb=>{try{cb(snap)}catch(e){}})};
+async function leerSeg(){const r=await fetch(API+SEGF+'?ref=main',{headers:H('application/vnd.github.object+json'),cache:'no-store'});
+  if(r.status===404){SEG={};SHA=null;return}if(!r.ok)throw new Error('GitHub '+r.status);const o=await r.json();SHA=o.sha;
+  let txt=o.content&&o.encoding==='base64'?dec.decode(ub64(o.content)):null;
+  if(txt===null){const rr=await ghRaw(SEGF);if(!rr.ok)throw new Error('GitHub '+rr.status);txt=await rr.text()}
+  SEG=JSON.parse(txt||'{}')||{};try{localStorage.setItem('ap-seg-copia',JSON.stringify(SEG))}catch(e){}}
+let flushing=false;
+async function guardar(){const P=pend();if(flushing||!Object.keys(P).length)return;flushing=true;const u=document.getElementById('upd');
+  try{for(let n=0;n<4;n++){await leerSeg();const next={...SEG,...P};
+      const r=await fetch(API+SEGF,{method:'PUT',headers:{...H('application/vnd.github+json'),'Content-Type':'application/json'},
+        body:JSON.stringify({message:'Seguimiento desde la app',branch:'main',content:b64(enc.encode(JSON.stringify(next))),...(SHA?{sha:SHA}:{})})});
+      if(r.ok){const o=await r.json();SHA=o.content&&o.content.sha;SEG=next;const now=pend();Object.keys(P).forEach(k=>{if(JSON.stringify(now[k])===JSON.stringify(P[k]))delete now[k]});
+        localStorage.setItem(PEND,JSON.stringify(now));notify();flushing=false;if(Object.keys(now).length)setTimeout(guardar,500);return}
+      if(r.status!==409&&r.status!==422)throw new Error('GitHub '+r.status)}
+    throw new Error('conflicto')}
+  catch(e){if(u){u.dataset.st='error';u.textContent='Cambios guardados en el móvil; se subirán cuando haya conexión.'}}
+  flushing=false}
+const db={collection:n=>({
+  onSnapshot:(cb,err)=>{if(n==='seguimiento'){subs.push(cb);setTimeout(notify,0)}else cb({docs:[]});return()=>{}},
+  doc:id=>({
+    set:async d=>{if(n!=='seguimiento')return;const P=pend();P[id]=d;localStorage.setItem(PEND,JSON.stringify(P));notify();guardar()},
+    onSnapshot:cb=>{if(n==='control'&&id==='estado'){est.push(cb);leerEstado()}return()=>{}}})})};
+async function leerEstado(){try{const r=await apGet('data/estado.json');if(!r.ok)return;const e=await r.json();est.forEach(cb=>cb({exists:true,data:()=>e}))}catch(e){}}
+window.claude={use:async k=>k==='db'?db:null};
+let ultima=Date.now();
+async function refrescar(){ultima=Date.now();try{await leerSeg();notify()}catch(e){}leerEstado();if(window.apRecargar)window.apRecargar();guardar()}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&PAT&&Date.now()-ultima>10*60e3)refrescar()});
+addEventListener('online',()=>{if(PAT)guardar()});
+function view(html){G.innerHTML=html}
+const CAB='<div class="mark">A</div><h1>Aperturas para visitar</h1>';
+function showSetup(msg){view(CAB+`<p>Primera vez en este dispositivo. Elige un usuario y una contraseña: se guardan cifrados solo aquí.</p>
+<form id="f"><label for="u">Usuario</label><input id="u" autocomplete="username" required>
+<label for="p">Contraseña</label><input id="p" type="password" autocomplete="new-password" minlength="8" required>
+<label for="p2">Repite la contraseña</label><input id="p2" type="password" autocomplete="new-password" required>
+<label for="t">Permiso de GitHub (token)</label><input id="t" autocomplete="off" required>
+<details><summary>Cómo crear el permiso</summary><ol><li>En github.com: Settings › Developer settings › Personal access tokens › Fine-grained tokens › Generate new token.</li><li>Expiration: la más larga que te deje (o sin caducidad).</li><li>Repository access: Only select repositories › <b>${escH(REPO)}</b>.</li><li>Permissions › Repository permissions › Contents: <b>Read and write</b>. Nada más.</li><li>Generate token, cópialo y pégalo aquí.</li></ol></details>
+<div class="err" id="e">${msg?escH(msg):''}</div><button>Configurar</button></form>`);
+  document.getElementById('f').onsubmit=async ev=>{ev.preventDefault();const u=v('u'),p=v('p'),t=v('t').trim();const e=document.getElementById('e');
+    if(p!==v('p2'))return e.textContent='Las contraseñas no coinciden.';e.textContent='Comprobando el permiso…';
+    try{const r=await ghRaw('app/data/indice.json',t);
+      if(r.status===401)return e.textContent='GitHub no reconoce ese token. Cópialo de nuevo.';
+      if(r.status===403||r.status===404)return e.textContent='El token no da acceso a '+REPO+'. Revisa que lo hayas elegido y que tenga Contents: Read and write.';
+      if(!r.ok)return e.textContent='GitHub respondió '+r.status+'. Prueba en un momento.';
+      const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const k=await pwKey(u,p,salt);
+      const ct=await S.encrypt({name:'AES-GCM',iv},k,enc.encode(JSON.stringify({pat:t})));
+      localStorage.setItem(LS,JSON.stringify({salt:b64(salt),iv:b64(iv),ct:b64(ct)}));PAT=t;try{sessionStorage.setItem('ap-s',JSON.stringify({pat:PAT,t:Date.now()}))}catch(x){}start()}
+    catch(x){e.textContent='Sin conexión con GitHub. Revisa la conexión y vuelve a probar.'}}}
+function showLogin(msg){view(CAB+`<p>Entra con tu usuario y contraseña.</p><form id="f"><label for="u">Usuario</label><input id="u" autocomplete="username" required>
+<label for="p">Contraseña</label><input id="p" type="password" autocomplete="current-password" required><div class="err" id="e">${msg?escH(msg):''}</div><button>Entrar</button></form>
+<button class="lnk" id="reset">Configurar de nuevo este dispositivo</button>`);
+  document.getElementById('reset').onclick=()=>{const b=document.getElementById('reset');if(b.dataset.ok){localStorage.removeItem(LS);showSetup()}else{b.dataset.ok=1;b.textContent='Pulsa otra vez para borrar el acceso de este dispositivo'}};
+  document.getElementById('f').onsubmit=async ev=>{ev.preventDefault();const e=document.getElementById('e');e.textContent='Abriendo…';const V=vault();
+    try{const k=await pwKey(v('u'),v('p'),ub64(V.salt));const o=JSON.parse(dec.decode(await S.decrypt({name:'AES-GCM',iv:ub64(V.iv)},k,ub64(V.ct))));PAT=o.pat}
+    catch(x){return e.textContent='Usuario o contraseña incorrectos.'}
+    try{sessionStorage.setItem('ap-s',JSON.stringify({pat:PAT,t:Date.now()}))}catch(x){}start()}}
+async function start(){document.body.classList.remove('locked');const g=document.getElementById('gate');if(g)g.remove();
+  try{await leerSeg()}catch(e){try{SEG=JSON.parse(localStorage.getItem('ap-seg-copia'))||{}}catch(x){}}
+  const sc=document.createElement('script');sc.textContent=document.getElementById('appjs').textContent;document.body.appendChild(sc);
+  setTimeout(guardar,1500);setInterval(()=>{if(Object.keys(pend()).length)guardar()},60000)}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+// Mientras la app siga abierta (aunque esté en segundo plano) no vuelve a pedir la contraseña durante 12 horas
+let ses=null;try{ses=JSON.parse(sessionStorage.getItem('ap-s'))}catch(e){}
+if(ses&&ses.pat&&Date.now()-ses.t<12*3600e3&&vault()){PAT=ses.pat;start()}else vault()?showLogin():showSetup();
+}</script>
+</body>
+</html>
