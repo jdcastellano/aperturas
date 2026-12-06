@@ -29,12 +29,15 @@ h1,h2,.num b{font-family:var(--fh)}
 .band{padding:clamp(18px,3.5vw,40px) max(5vw,16px);max-width:1240px;margin:0 auto}
 h1{font-size:clamp(30px,4.6vw,48px);line-height:1.05;margin:0 0 6px;font-weight:700;text-wrap:balance}
 .sub{margin:0;font-size:15px;color:var(--subink)}
-.nums{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin-top:20px;border-top:2px solid var(--topink)}
-.num{padding:12px 12px 4px 0;border-right:1px solid var(--numrule);padding-left:12px}.num:first-child{padding-left:0}.num:last-child{border:0}
+.nums{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:20px}
+.num{background:#fff;color:#2a1215;border-radius:12px;padding:12px 12px 10px;box-shadow:0 2px 8px rgb(40 0 8/.25);border-top:5px solid var(--c,#b01e2d)}
+.num b{color:var(--c,#b01e2d)}.num span{color:#5b4a4d;font-weight:500}
+.num:nth-child(1){--c:#15924a}.num:nth-child(2){--c:#e06a00}.num:nth-child(3){--c:#b01e2d}.num:nth-child(4){--c:#1f6fd1}.num:nth-child(5){--c:#7b3fe4}.num:nth-child(6){--c:#5f6368}
+.ttl{display:flex;align-items:center;gap:14px}.ttl img{width:clamp(44px,6vw,60px);height:auto;border-radius:22%;box-shadow:0 3px 10px rgb(40 0 8/.35);flex:none}
 .num b{display:block;font-size:clamp(26px,3.6vw,40px);line-height:1}
 .num span{font-size:13px}
-.num button{all:unset;cursor:pointer;display:block}.num button:focus-visible{outline:2px solid var(--topink);outline-offset:3px}
-@media(max-width:700px){.nums{grid-template-columns:repeat(3,minmax(0,1fr))}.num:nth-child(3){border:0}.num:nth-child(4){padding-left:0}.num{border-bottom:1px solid var(--numrule)}}
+.num button{all:unset;cursor:pointer;display:block;width:100%}.num button:focus-visible{outline:2px solid var(--topink);outline-offset:3px}
+@media(max-width:700px){.nums{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.num{padding:10px 10px 8px}}
 .upd{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:14px;font-size:14px}
 .upd [data-st=error]{color:#8a0f17;font-weight:600}
 .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:18px;padding-bottom:6px}
@@ -53,10 +56,10 @@ h1{font-size:clamp(30px,4.6vw,48px);line-height:1.05;margin:0 0 6px;font-weight:
 .card h2{font-size:20px;line-height:1.2;margin:0;font-weight:700;overflow-wrap:anywhere}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
 .tag{font-size:13px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--soft);white-space:nowrap}
-.tag.proxima{background:var(--pill);color:var(--onpill)}
+.tag.proxima{background:#ff7a00;color:#fff;box-shadow:0 1px 4px rgb(255 122 0/.45)}.tag.proxima::before{content:"★ "}
 .tag.abierto{background:var(--ink);color:var(--bg)}
 .tag.cerrado{background:light-dark(#fde7c7,#4a3413);color:light-dark(#6b3d00,#ffd9a0)}
-.tag.nuevo{border:1.5px solid var(--acc);color:var(--acc);background:none}
+.tag.nuevo{background:#16a34a;color:#fff;box-shadow:0 1px 4px rgb(22 163 74/.45)}
 .addr{font-size:15px;margin:0}
 .tel{margin:4px 0 0;font-size:16px;font-weight:600}.tel a{color:var(--ink);text-decoration:none;white-space:nowrap}.tel a:hover{text-decoration:underline}.tel.none{color:var(--ink2);font-weight:500;font-size:14.5px}
 .addr small{display:block;color:var(--ink2);font-size:13.5px}
@@ -90,7 +93,14 @@ label.small{font-size:12.5px;color:var(--ink2);display:block;margin-bottom:2px}
 body[data-style=corp]{--fh:"IBM Plex Sans",system-ui,sans-serif;--fb:"IBM Plex Sans",system-ui,sans-serif;--rad:8px;--bg:light-dark(#f7f4f4,#160e0f);--card:light-dark(#ffffff,#211617);--ink:light-dark(#2a1215,#f3e9ea);--ink2:light-dark(#6e5a5d,#b9a4a7);--rule:light-dark(#e6dadb,#3a2629);--cardb:light-dark(#ece2e3,#2f1f21);--soft:light-dark(#f6eced,#2b1c1e);--acc:light-dark(#b01e2d,#ff8d96);--warn:light-dark(#4a4a4a,#8a8a8a);--topbg:light-dark(#8e1b26,#4a0f15);--topink:#ffffff;--subink:#f3cdd1;--numrule:rgb(255 255 255/.2);--pill:light-dark(#fbe1e3,#5c1720);--onpill:light-dark(#7a1621,#ffd9dc);--shadow:0 1px 2px rgb(42 18 21/.05),0 6px 18px rgb(42 18 21/.06)}
 body[data-style=corp] h1{font-weight:600;letter-spacing:-.01em}
 body[data-style=corp] .seg button,body[data-style=corp] .btn{border-radius:6px}
-body[data-style=corp] .filters input,body[data-style=corp] .filters select{border-radius:6px}
+body[data-style=corp] .filters input,body[data-style=corp] .filters select{border-radius:8px}
+.filters input,.filters select{border:1.5px solid light-dark(#d9b9bd,#5a3439);background:light-dark(#fff,#211617);box-shadow:0 1px 3px rgb(42 18 21/.08)}
+.filters select{background:light-dark(#fdf3f4,#2b1c1e);color:light-dark(#7a1621,#ffd9dc);font-weight:600}
+.filters select:not(#f-dias):not(#f-zona):has(option:checked:not([value=""])){background:#b01e2d;color:#fff;border-color:#8e1b26}
+.filters .chk{font-weight:600;color:light-dark(#7a1621,#ffd9dc)}
+.filters .chk input{min-height:0;width:22px;height:22px;padding:0;box-shadow:none;accent-color:#b01e2d;flex:none}
+.filters .chk{display:inline-flex;align-items:center;gap:8px}
+@media(max-width:700px){.filters{display:grid;grid-template-columns:1fr 1fr}.filters #q{grid-column:1/-1}.filters select{width:100%;font-size:15px;padding:0 8px}}
 /* Estilo 3: Grafito (oscuro, turquesa, Manrope) */
 body[data-style=graf]{color-scheme:dark;--fh:Manrope,system-ui,sans-serif;--fb:Manrope,system-ui,sans-serif;--rad:12px;--bg:#111316;--card:#1a1d22;--ink:#eef0f3;--ink2:#9ca4ae;--rule:#2b3038;--cardb:#23272e;--soft:#23272e;--acc:#38d1b2;--warn:#ff7a7f;--topbg:#16191d;--topink:#ffffff;--subink:#9ca4ae;--numrule:rgb(255 255 255/.12);--pill:#38d1b2;--onpill:#06201b;--shadow:0 1px 0 rgb(255 255 255/.03) inset}
 body[data-style=graf] .top{border-bottom:3px solid #38d1b2}
@@ -115,6 +125,14 @@ body[data-style=graf] .tag.abierto{background:#eef0f3;color:#111316}
 #gate .err{color:var(--acc);font-weight:600;min-height:22px;margin-top:10px;font-size:14px}
 #gate .lnk{background:none;color:var(--ink2);text-decoration:underline;font-weight:400;font-size:14px;min-height:36px;margin-top:8px}
 #gate details{font-size:14px;color:var(--ink2);margin-top:8px}#gate ol{padding-left:20px;margin:6px 0}
+#pw-dlg{border:0;border-radius:14px;padding:22px;max-width:360px;width:calc(100% - 32px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgb(0 0 0/.35)}
+#pw-dlg::backdrop{background:rgb(20 4 6/.55)}
+#pw-dlg h2{margin:0 0 6px;font-size:22px}#pw-dlg p{margin:0 0 8px;color:var(--ink2);font-size:14px}
+#pw-dlg label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+#pw-dlg input{width:100%;font:16px var(--fb);min-height:44px;padding:0 12px;border-radius:8px;border:1.5px solid var(--rule);background:var(--bg);color:var(--ink)}
+#pw-dlg .row{display:flex;gap:10px;margin-top:16px}#pw-dlg button{flex:1;min-height:46px;border-radius:8px;font:600 15px var(--fb);cursor:pointer;border:1.5px solid var(--rule);background:var(--card);color:var(--ink)}
+#pw-dlg button.ok{background:#8e1b26;border-color:#8e1b26;color:#fff}#pw-dlg .err{min-height:20px;color:var(--acc);font-weight:600;font-size:14px;margin-top:8px}
+.pw-btn{all:unset;cursor:pointer;text-decoration:underline;font-size:14px;color:var(--subink)}.pw-btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
 body.locked header,body.locked main,body.locked .route{display:none!important}
 .top{padding-top:max(16px,env(safe-area-inset-top))}
 </style>
@@ -123,7 +141,7 @@ body.locked header,body.locked main,body.locked .route{display:none!important}
 <div id="gate"><div class="box" id="gatebox"></div></div>
 <header class="top">
   <div class="band">
-    <h1>Aperturas para visitar</h1>
+    <h1 class="ttl"><img src="icon-192.png" alt="" width="56" height="56">Aperturas para visitar</h1>
     <p class="sub" id="lede">Cargando prospectos…</p>
     <div class="nums" id="nums"></div>
     <div class="upd"><span id="upd" aria-live="polite">Se actualiza sola de lunes a viernes por la mañana.</span></div>
@@ -374,9 +392,28 @@ function showLogin(msg){view(CAB+`<p>Entra con tu usuario y contraseña.</p><for
     try{const k=await pwKey(v('u'),v('p'),ub64(V.salt));const o=JSON.parse(dec.decode(await S.decrypt({name:'AES-GCM',iv:ub64(V.iv)},k,ub64(V.ct))));PAT=o.pat}
     catch(x){return e.textContent='Usuario o contraseña incorrectos.'}
     try{sessionStorage.setItem('ap-s',JSON.stringify({pat:PAT,t:Date.now()}))}catch(x){}start()}}
+function cambiarClave(){let d=document.getElementById('pw-dlg');if(!d){d=document.createElement('dialog');d.id='pw-dlg';document.body.appendChild(d)}
+  d.innerHTML=`<form id="pwf"><h2>Cambiar contraseña</h2><p>Solo cambia la contraseña de este dispositivo.</p>
+  <label for="pu">Usuario</label><input id="pu" autocomplete="username" required>
+  <label for="pa">Contraseña actual</label><input id="pa" type="password" autocomplete="current-password" required>
+  <label for="pn">Contraseña nueva</label><input id="pn" type="password" autocomplete="new-password" minlength="8" required>
+  <label for="pn2">Repite la nueva</label><input id="pn2" type="password" autocomplete="new-password" required>
+  <div class="err" id="pe"></div><div class="row"><button type="button" id="pc">Cancelar</button><button class="ok">Guardar</button></div></form>`;
+  document.getElementById('pc').onclick=()=>d.close();
+  document.getElementById('pwf').onsubmit=async ev=>{ev.preventDefault();const e=document.getElementById('pe');
+    if(v('pn')!==v('pn2'))return e.textContent='Las contraseñas nuevas no coinciden.';if(v('pn').length<8)return e.textContent='La nueva debe tener al menos 8 caracteres.';
+    e.textContent='Comprobando…';const V=vault();let o;
+    try{const k=await pwKey(v('pu'),v('pa'),ub64(V.salt));o=JSON.parse(dec.decode(await S.decrypt({name:'AES-GCM',iv:ub64(V.iv)},k,ub64(V.ct))))}
+    catch(x){return e.textContent='Usuario o contraseña actual incorrectos.'}
+    const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const k2=await pwKey(v('pu'),v('pn'),salt);
+    const ct=await S.encrypt({name:'AES-GCM',iv},k2,enc.encode(JSON.stringify(o)));
+    localStorage.setItem(LS,JSON.stringify({salt:b64(salt),iv:b64(iv),ct:b64(ct)}));d.close();
+    const u=document.getElementById('upd');if(u){u.dataset.st='';u.textContent='Contraseña cambiada.'}};
+  d.showModal();setTimeout(()=>document.getElementById('pu').focus(),50)}
 async function start(){document.body.classList.remove('locked');const g=document.getElementById('gate');if(g)g.remove();
   try{await leerSeg()}catch(e){try{SEG=JSON.parse(localStorage.getItem('ap-seg-copia'))||{}}catch(x){}}
   const sc=document.createElement('script');sc.textContent=document.getElementById('appjs').textContent;document.body.appendChild(sc);
+  const up=document.querySelector('.upd');if(up){const b=document.createElement('button');b.type='button';b.className='pw-btn';b.textContent='Cambiar contraseña';b.onclick=cambiarClave;up.appendChild(b)}
   setTimeout(guardar,1500);setInterval(()=>{if(Object.keys(pend()).length)guardar()},60000)}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Mientras la app siga abierta (aunque esté en segundo plano) no vuelve a pedir la contraseña durante 12 horas
