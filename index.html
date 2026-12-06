@@ -325,6 +325,15 @@ const ub64=s=>Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0));
 const escH=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const v=id=>document.getElementById(id).value;
 let PAT=null;
+// Sesión mantenida: el permiso se guarda cifrado con una llave del navegador que no se puede extraer (IndexedDB)
+const idb=(mode,fn)=>new Promise((ok,ko)=>{const r=indexedDB.open('ap-sesion',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onerror=()=>ko(r.error);
+  r.onsuccess=()=>{const t=r.result.transaction('k',mode);const q=fn(t.objectStore('k'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>ko(t.error)}});
+async function mantener(pat){const k=await S.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);await idb('readwrite',st=>st.put(k,'k'));
+  const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await S.encrypt({name:'AES-GCM',iv},k,enc.encode(pat));localStorage.setItem('ap-keep',JSON.stringify({iv:b64(iv),ct:b64(ct)}))}
+async function recuperar(){const K=JSON.parse(localStorage.getItem('ap-keep')||'null');if(!K)return null;const k=await idb('readonly',st=>st.get('k'));if(!k)return null;
+  return dec.decode(await S.decrypt({name:'AES-GCM',iv:ub64(K.iv)},k,ub64(K.ct)))}
+async function olvidar(){localStorage.removeItem('ap-keep');sessionStorage.removeItem('ap-s');try{await idb('readwrite',st=>st.delete('k'))}catch(e){}}
+const KEEP='<label style="display:flex;align-items:center;gap:10px;font-weight:600;margin-top:14px"><input type="checkbox" id="keep" checked style="width:22px;height:22px;min-height:0;accent-color:#b01e2d"> Mantener la sesión iniciada en este dispositivo</label>';
 async function pwKey(user,pass,salt){const base=await S.importKey('raw',enc.encode(user.trim().toLowerCase()+'\n'+pass),'PBKDF2',false,['deriveKey']);
   return S.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 const vault=()=>{try{return JSON.parse(localStorage.getItem(LS))}catch(e){return null}};
@@ -373,7 +382,7 @@ function showSetup(msg){view(CAB+`<p>Primera vez en este dispositivo. Elige un u
 <label for="p2">Repite la contraseña</label><input id="p2" type="password" autocomplete="new-password" required>
 <label for="t">Permiso de GitHub (token)</label><input id="t" autocomplete="off" required>
 <details><summary>Cómo crear el permiso</summary><ol><li>En github.com: Settings › Developer settings › Personal access tokens › Fine-grained tokens › Generate new token.</li><li>Expiration: la más larga que te deje (o sin caducidad).</li><li>Repository access: Only select repositories › <b>${escH(REPO)}</b>.</li><li>Permissions › Repository permissions › Contents: <b>Read and write</b>. Nada más.</li><li>Generate token, cópialo y pégalo aquí.</li></ol></details>
-<div class="err" id="e">${msg?escH(msg):''}</div><button>Configurar</button></form>`);
+${KEEP}<div class="err" id="e">${msg?escH(msg):''}</div><button>Configurar</button></form>`);
   document.getElementById('f').onsubmit=async ev=>{ev.preventDefault();const u=v('u'),p=v('p'),t=v('t').trim();const e=document.getElementById('e');
     if(p!==v('p2'))return e.textContent='Las contraseñas no coinciden.';e.textContent='Comprobando el permiso…';
     try{const r=await ghRaw('app/data/indice.json',t);
@@ -382,16 +391,16 @@ function showSetup(msg){view(CAB+`<p>Primera vez en este dispositivo. Elige un u
       if(!r.ok)return e.textContent='GitHub respondió '+r.status+'. Prueba en un momento.';
       const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const k=await pwKey(u,p,salt);
       const ct=await S.encrypt({name:'AES-GCM',iv},k,enc.encode(JSON.stringify({pat:t})));
-      localStorage.setItem(LS,JSON.stringify({salt:b64(salt),iv:b64(iv),ct:b64(ct)}));PAT=t;try{sessionStorage.setItem('ap-s',JSON.stringify({pat:PAT,t:Date.now()}))}catch(x){}start()}
+      localStorage.setItem(LS,JSON.stringify({salt:b64(salt),iv:b64(iv),ct:b64(ct)}));PAT=t;try{sessionStorage.setItem('ap-s',JSON.stringify({pat:PAT,t:Date.now()}))}catch(x){}if(document.getElementById('keep').checked)await mantener(PAT).catch(()=>{});start()}
     catch(x){e.textContent='Sin conexión con GitHub. Revisa la conexión y vuelve a probar.'}}}
 function showLogin(msg){view(CAB+`<p>Entra con tu usuario y contraseña.</p><form id="f"><label for="u">Usuario</label><input id="u" autocomplete="username" required>
-<label for="p">Contraseña</label><input id="p" type="password" autocomplete="current-password" required><div class="err" id="e">${msg?escH(msg):''}</div><button>Entrar</button></form>
+<label for="p">Contraseña</label><input id="p" type="password" autocomplete="current-password" required>${KEEP}<div class="err" id="e">${msg?escH(msg):''}</div><button>Entrar</button></form>
 <button class="lnk" id="reset">Configurar de nuevo este dispositivo</button>`);
   document.getElementById('reset').onclick=()=>{const b=document.getElementById('reset');if(b.dataset.ok){localStorage.removeItem(LS);showSetup()}else{b.dataset.ok=1;b.textContent='Pulsa otra vez para borrar el acceso de este dispositivo'}};
   document.getElementById('f').onsubmit=async ev=>{ev.preventDefault();const e=document.getElementById('e');e.textContent='Abriendo…';const V=vault();
     try{const k=await pwKey(v('u'),v('p'),ub64(V.salt));const o=JSON.parse(dec.decode(await S.decrypt({name:'AES-GCM',iv:ub64(V.iv)},k,ub64(V.ct))));PAT=o.pat}
     catch(x){return e.textContent='Usuario o contraseña incorrectos.'}
-    try{sessionStorage.setItem('ap-s',JSON.stringify({pat:PAT,t:Date.now()}))}catch(x){}start()}}
+    try{sessionStorage.setItem('ap-s',JSON.stringify({pat:PAT,t:Date.now()}))}catch(x){}if(document.getElementById('keep').checked)await mantener(PAT).catch(()=>{});else await olvidar();start()}}
 function cambiarClave(){let d=document.getElementById('pw-dlg');if(!d){d=document.createElement('dialog');d.id='pw-dlg';document.body.appendChild(d)}
   d.innerHTML=`<form id="pwf"><h2>Cambiar contraseña</h2><p>Solo cambia la contraseña de este dispositivo.</p>
   <label for="pu">Usuario</label><input id="pu" autocomplete="username" required>
@@ -413,12 +422,13 @@ function cambiarClave(){let d=document.getElementById('pw-dlg');if(!d){d=documen
 async function start(){document.body.classList.remove('locked');const g=document.getElementById('gate');if(g)g.remove();
   try{await leerSeg()}catch(e){try{SEG=JSON.parse(localStorage.getItem('ap-seg-copia'))||{}}catch(x){}}
   const sc=document.createElement('script');sc.textContent=document.getElementById('appjs').textContent;document.body.appendChild(sc);
-  const up=document.querySelector('.upd');if(up){const b=document.createElement('button');b.type='button';b.className='pw-btn';b.textContent='Cambiar contraseña';b.onclick=cambiarClave;up.appendChild(b)}
+  const up=document.querySelector('.upd');if(up){const b=document.createElement('button');b.type='button';b.className='pw-btn';b.textContent='Cambiar contraseña';b.onclick=cambiarClave;up.appendChild(b);const c=document.createElement('button');c.type='button';c.className='pw-btn';c.textContent='Cerrar sesión';c.onclick=async()=>{await olvidar();PAT=null;location.reload()};up.appendChild(c)}
   setTimeout(guardar,1500);setInterval(()=>{if(Object.keys(pend()).length)guardar()},60000)}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Mientras la app siga abierta (aunque esté en segundo plano) no vuelve a pedir la contraseña durante 12 horas
 let ses=null;try{ses=JSON.parse(sessionStorage.getItem('ap-s'))}catch(e){}
-if(ses&&ses.pat&&Date.now()-ses.t<12*3600e3&&vault()){PAT=ses.pat;start()}else vault()?showLogin():showSetup();
+(async()=>{if(ses&&ses.pat&&Date.now()-ses.t<12*3600e3&&vault()){PAT=ses.pat;return start()}
+  if(vault()){try{const p=await recuperar();if(p){PAT=p;return start()}}catch(e){}return showLogin()}showSetup()})();
 }</script>
 </body>
 </html>
